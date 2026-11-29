@@ -107,3 +107,5 @@ header{height:50px;padding:0 20px}header .brand{width:32px;height:32px;font-size
 .force-dialog-content{padding:24px}.force-dialog-content p{overflow-wrap:anywhere;white-space:pre-wrap}
 
 .profiles-table tbody tr.profile-disabled{background:#e6e8ea;color:#59636a}.profile-disabled-badge{display:inline-block;margin-left:4px;padding:1px 5px;border-radius:3px;background:#d2d6d9;color:#455059;font-size:11px;font-weight:600}
+
+#records-error{white-space:pre-wrap;overflow-wrap:anywhere}
