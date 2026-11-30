@@ -9,7 +9,7 @@ app.setName('ShogiMultiAgent');
 app.setPath('userData',path.join(app.getPath('appData'),'shogizone-participant'));
 const singleInstance=app.requestSingleInstanceLock();if(!singleInstance)app.quit();
 app.on('second-instance',()=>{if(windowRef&&!windowRef.isDestroyed()){if(windowRef.isMinimized())windowRef.restore();windowRef.show();windowRef.focus();}});
-let windowRef,profiles=[],closing=false,appSettings={disconnectSelfPlay:false,defaultRecordDir:'',showInfoString:true},nextSessionOrder=0;const sessions=new Map(),startingProfiles=new Set();
+let windowRef,profiles=[],closing=false,appSettings={disconnectSelfPlay:false,reconnectSelfPlay:true,reconnectSelfPlaySeconds:10,defaultRecordDir:'',showInfoString:true},nextSessionOrder=0;const sessions=new Map(),startingProfiles=new Set(),reconnectTimers=new Map();
 const file=()=>path.join(app.getPath('userData'),'connections.json');
 const settingsFile=()=>path.join(app.getPath('userData'),'settings.json');
 const historyDir=()=>path.join(app.getPath('userData'),'game-history');
@@ -135,6 +135,12 @@ async function forceSession(s,reason='強制終了を実行しました。',manu
  }catch(e){if(s.child===child){s.forceRequested=false;Object.assign(s,previous);}const message='強制終了に失敗しました: '+e.message;s.error=message;s.log.push(message);notify();throw Error(message);}
  notify();
 }
+function cancelSelfPlayReconnect(s,reason){const timer=reconnectTimers.get(s.id);if(!timer)return;clearTimeout(timer);reconnectTimers.delete(s.id);s.reconnectPending=false;s.reconnectAt=null;if(!s.child)s.status='stopped';if(reason)s.log.push(reason);notify();}
+function scheduleSelfPlayReconnect(s){
+ if(closing||!appSettings.disconnectSelfPlay||!appSettings.reconnectSelfPlay||!profiles.some(p=>p.id===s.profileId))return;
+ const seconds=appSettings.reconnectSelfPlaySeconds;s.reconnectPending=true;s.reconnectAt=Date.now()+seconds*1000;s.status='reconnect_wait';s.log.push(`${seconds}秒後に再接続します。`);notify();
+ const timer=setTimeout(async()=>{reconnectTimers.delete(s.id);s.reconnectPending=false;s.reconnectAt=null;if(closing||sessions.get(s.id)!==s||!appSettings.disconnectSelfPlay||!appSettings.reconnectSelfPlay)return;try{const id=await start(s.profileId);const next=sessions.get(id);if(next){next.log.unshift(...s.log,'再接続を開始しました。');if(next.log.length>500)next.log.splice(0,next.log.length-500);}sessions.delete(s.id);notify();}catch(e){s.status='failed';s.error='再接続に失敗しました: '+e.message;s.log.push(s.error);notify();}},seconds*1000);reconnectTimers.set(s.id,timer);
+}
 function confirmMatch(s,e){
  const own=e.side==='black'?e.black:e.white,opponent=e.side==='black'?e.white:e.black;
  s.matchCandidate={game_id:e.game_id,black:e.black,white:e.white};
@@ -144,8 +150,11 @@ function confirmMatch(s,e){
   if(match)return match.game_id===e.game_id&&match.black===e.black&&match.white===e.white;
   return !!other.child&&other.status==='waiting'&&!other.stopRequested&&!other.gameInProgress;
  });
- if(peer){forceSession(s,`自分が参加させたプレイヤー ${opponent} との対局を検出したため強制切断しました。`).catch(()=>{});}
- else if(s.child)s.child.stdin.write('allow\n');
+ if(peer){
+  const disconnect=(session,otherName)=>{if(!session.child||session.forceRequested)return;session.selfPlayDisconnect=true;forceSession(session,`自分が参加させたプレイヤー ${otherName} との対局を検出したため強制切断しました。`).catch(()=>{session.selfPlayDisconnect=false;});};
+  disconnect(s,opponent);
+  const match=peer.matchCandidate;if(match&&match.game_id===e.game_id&&match.black===e.black&&match.white===e.white)disconnect(peer,own);
+ }else if(s.child)s.child.stdin.write('allow\n');
 }
 function rememberSearch(s,sfen){if(!sfen||!s.searchHistory)return;s.searchHistory.set(sfen,s.search);if(!s.changedSearchPositions)s.changedSearchPositions=new Set();s.changedSearchPositions.add(sfen);if(!s.searchHistoryTimer){s.searchHistoryTimer=setTimeout(()=>{s.searchHistoryTimer=null;const positions=[...s.changedSearchPositions];s.changedSearchPositions.clear();if(windowRef&&!windowRef.isDestroyed()&&sessions.get(s.id)===s)windowRef.webContents.send('search-history-changed',s.id,s.game?.generation,positions);},100);s.searchHistoryTimer.unref();}}
 function eventFor(s,e){
@@ -174,6 +183,7 @@ async function start(id,options={}){
  if(options.bulk&&profile.disabled)throw Error('この設定は無効です。');
  if(startingProfiles.has(id)||[...sessions.values()].some(s=>s.profileId===id&&s.child))throw Error('この設定はすでに参加中です。');
  if(closing)throw Error('アプリを終了しています。');
+ for(const s of sessions.values())if(s.profileId===id)cancelSelfPlayReconnect(s,'再接続の予約を取り消しました。');
  startingProfiles.add(id);notify();
  try {
  let trip='';if(profile.trip){if(!await safeStorage.isAsyncEncryptionAvailable())throw Error('tripを復号できません。');trip=(await safeStorage.decryptStringAsync(Buffer.from(profile.trip,'base64'))).result;}
@@ -187,20 +197,20 @@ async function start(id,options={}){
  child.on('error',e=>{session.status='failed';session.error=e.message;session.log.push(e.message);notify();});
  const parse=readline.createInterface({input:child.stdout,crlfDelay:Infinity});parse.on('line',line=>{try{eventFor(session,JSON.parse(line));}catch{session.log.push(line.slice(0,4096));notify();}});
  const errors=readline.createInterface({input:child.stderr,crlfDelay:Infinity});errors.on('line',line=>{session.log.push(line.slice(0,4096));if(session.log.length>500)session.log.shift();notify();});
- child.on('close',(code,signal)=>{saveInterrupted(session);session.child=null;if(!['failed','login_error'].includes(session.status))session.status=(code===0||session.forceRequested)?'stopped':'failed';if(code!==0){if(session.forceRequested)session.log.push(`強制終了しました（終了コード: ${code??signal}）`);else session.error||=`終了コード: ${code??signal}`;}else if(session.forceRequested)session.log.push('強制終了しました。');notify();if(!closing&&!session.forceRequested&&(session.resumeRequested||(!session.stopRequested&&code===0&&Date.now()-(session.lastResumeAt||0)<10000))){start(session.profileId).then(()=>{sessions.delete(session.id);notify();}).catch(e=>{session.error='再参加に失敗しました: '+e.message;notify();});}if(closing&&!startingProfiles.size&&![...sessions.values()].some(s=>s.child))finishQuit();});
+ child.on('close',(code,signal)=>{saveInterrupted(session);session.child=null;if(!['failed','login_error'].includes(session.status))session.status=(code===0||session.forceRequested)?'stopped':'failed';if(code!==0){if(session.forceRequested)session.log.push(`強制終了しました（終了コード: ${code??signal}）`);else session.error||=`終了コード: ${code??signal}`;}else if(session.forceRequested)session.log.push('強制終了しました。');if(session.selfPlayDisconnect&&session.forceRequested)scheduleSelfPlayReconnect(session);notify();if(!closing&&!session.forceRequested&&(session.resumeRequested||(!session.stopRequested&&code===0&&Date.now()-(session.lastResumeAt||0)<10000))){start(session.profileId).then(()=>{sessions.delete(session.id);notify();}).catch(e=>{session.error='再参加に失敗しました: '+e.message;notify();});}if(closing&&!startingProfiles.size&&![...sessions.values()].some(s=>s.child))finishQuit();});
  child.stdin.on('error',()=>{});child.stdin.write(JSON.stringify({engine:profile.engine,host:profile.host,name:profile.name,pool:profile.pool,trip,record_dir:recordDir,options:profile.options,ponder:!!profile.ponder,match_gate:true})+'\n');return session.id;
  } finally {startingProfiles.delete(id);notify();if(closing&&!startingProfiles.size&&![...sessions.values()].some(s=>s.child))finishQuit();}
 }
 app.whenReady().then(async()=>{
  if(!singleInstance)return;
- try{const value=JSON.parse(await fs.readFile(settingsFile(),'utf8'));appSettings.disconnectSelfPlay=value.disconnectSelfPlay===true;appSettings.showInfoString=value.showInfoString!==false;if(typeof value.defaultRecordDir==='string'&&(!value.defaultRecordDir||(path.isAbsolute(value.defaultRecordDir)&&!/[\x00-\x1f\x7f]/.test(value.defaultRecordDir))))appSettings.defaultRecordDir=value.defaultRecordDir;}catch(e){if(e.code!=='ENOENT'){dialog.showErrorBox('アプリ設定を読み込めません',e.message);app.quit();return;}}
+ try{const value=JSON.parse(await fs.readFile(settingsFile(),'utf8'));appSettings.disconnectSelfPlay=value.disconnectSelfPlay===true;appSettings.reconnectSelfPlay=value.reconnectSelfPlay!==false;if(Number.isInteger(value.reconnectSelfPlaySeconds)&&value.reconnectSelfPlaySeconds>=0&&value.reconnectSelfPlaySeconds<=86400)appSettings.reconnectSelfPlaySeconds=value.reconnectSelfPlaySeconds;appSettings.showInfoString=value.showInfoString!==false;if(typeof value.defaultRecordDir==='string'&&(!value.defaultRecordDir||(path.isAbsolute(value.defaultRecordDir)&&!/[\x00-\x1f\x7f]/.test(value.defaultRecordDir))))appSettings.defaultRecordDir=value.defaultRecordDir;}catch(e){if(e.code!=='ENOENT'){dialog.showErrorBox('アプリ設定を読み込めません',e.message);app.quit();return;}}
  try{const value=JSON.parse(await fs.readFile(file(),'utf8'));if(Array.isArray(value))profiles=value.map(p=>({...p,host:typeof p.host==='string'?p.host.toLowerCase():p.host}));}catch(e){if(e.code!=='ENOENT'){dialog.showErrorBox('設定を読み込めません',e.message);app.quit();return;}}
 
  windowRef=new BrowserWindow({width:1350,height:860,minWidth:720,minHeight:560,title:'ShogiMultiAgent',icon:path.join(__dirname,'assets','icon.png'),webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
  windowRef.setMenuBarVisibility(false);windowRef.loadFile(path.join(__dirname,'index.html'));
  windowRef.on('close',e=>{if(!closing&&(startingProfiles.size||[...sessions.values()].some(s=>s.child))){e.preventDefault();windowRef.webContents.send('close-requested');}});
  ipcMain.handle('state',()=>state());
- ipcMain.handle('save-app-settings',(_e,input)=>changeProfiles(async()=>{if(typeof input?.disconnectSelfPlay!=='boolean'||(input.showInfoString!==undefined&&typeof input.showInfoString!=='boolean')||(input.defaultRecordDir!==undefined&&typeof input.defaultRecordDir!=='string'))throw Error('アプリ設定が不正です。');const directory=input.defaultRecordDir===undefined?appSettings.defaultRecordDir:input.defaultRecordDir.trim();if(directory&&(!path.isAbsolute(directory)||/[\x00-\x1f\x7f]/.test(directory)))throw Error('棋譜のデフォルト保存先は絶対パスで指定してください。');await fs.mkdir(app.getPath('userData'),{recursive:true});const temp=settingsFile()+'.tmp';const next={disconnectSelfPlay:input.disconnectSelfPlay,defaultRecordDir:directory,showInfoString:input.showInfoString??appSettings.showInfoString};await fs.writeFile(temp,JSON.stringify(next,null,2),{mode:0o600});await fs.rename(temp,settingsFile());appSettings=next;notify();return next;}));
+ ipcMain.handle('save-app-settings',(_e,input)=>changeProfiles(async()=>{if(typeof input?.disconnectSelfPlay!=='boolean'||(input.reconnectSelfPlay!==undefined&&typeof input.reconnectSelfPlay!=='boolean')||(input.reconnectSelfPlaySeconds!==undefined&&(!Number.isInteger(input.reconnectSelfPlaySeconds)||input.reconnectSelfPlaySeconds<0||input.reconnectSelfPlaySeconds>86400))||(input.showInfoString!==undefined&&typeof input.showInfoString!=='boolean')||(input.defaultRecordDir!==undefined&&typeof input.defaultRecordDir!=='string'))throw Error('アプリ設定が不正です。');const directory=input.defaultRecordDir===undefined?appSettings.defaultRecordDir:input.defaultRecordDir.trim();if(directory&&(!path.isAbsolute(directory)||/[\x00-\x1f\x7f]/.test(directory)))throw Error('棋譜のデフォルト保存先は絶対パスで指定してください。');await fs.mkdir(app.getPath('userData'),{recursive:true});const temp=settingsFile()+'.tmp';const next={disconnectSelfPlay:input.disconnectSelfPlay,reconnectSelfPlay:input.reconnectSelfPlay??appSettings.reconnectSelfPlay,reconnectSelfPlaySeconds:input.reconnectSelfPlaySeconds??appSettings.reconnectSelfPlaySeconds,defaultRecordDir:directory,showInfoString:input.showInfoString??appSettings.showInfoString};await fs.writeFile(temp,JSON.stringify(next,null,2),{mode:0o600});await fs.rename(temp,settingsFile());appSettings=next;if(!next.disconnectSelfPlay||!next.reconnectSelfPlay)for(const s of sessions.values())cancelSelfPlayReconnect(s,'設定の変更により再接続の予約を取り消しました。');notify();return next;}));
  ipcMain.handle('open-default-record-dir',async()=>{const dir=defaultRecordDir();try{await fs.mkdir(dir,{recursive:true});const error=await shell.openPath(dir);if(error)throw Error(error);}catch(e){throw Error('デフォルトの保存先を開けません: '+e.message);}});
  ipcMain.handle('records',async()=>{await ensureHistory();return recordsList();});
  ipcMain.handle('delete-records',(_e,ids,options={removeHistory:true,removeCsa:true})=>{
@@ -263,9 +273,9 @@ app.whenReady().then(async()=>{
  ipcMain.handle('resume',(_e,id,options)=>{const s=sessions.get(id);if(options?.bulk&&(!profiles.some(p=>p.id===s?.profileId)||profiles.find(p=>p.id===s?.profileId)?.disabled===true))throw Error('この設定は無効です。');if(!s?.child||!s.stopRequested||s.forceRequested)throw Error('終了予約を取り消せません。');if(closing)throw Error('アプリを終了しています。');s.resumeRequested=true;s.lastResumeAt=Date.now();s.child.stdin.write('c\n');notify();});
  ipcMain.handle('stop',(_e,id)=>{const s=sessions.get(id);if(!s?.child)return;s.resumeRequested=false;s.lastResumeAt=0;s.child.stdin.write('q\n');s.stopRequested=true;s.status='stopping';notify();});
  ipcMain.handle('force',(_e,id)=>forceSession(sessions.get(id),undefined,true));
- ipcMain.handle('remove-session',(_e,id)=>{const s=sessions.get(id);if(s&&!s.child){sessions.delete(id);notify();}});
+ ipcMain.handle('remove-session',(_e,id)=>{const s=sessions.get(id);if(s&&!s.child){cancelSelfPlayReconnect(s);sessions.delete(id);notify();}});
 
  const completedScan=setInterval(reconcileCompletedRecords,2000);completedScan.unref();
- ipcMain.handle('close-gracefully',()=>{closing=true;for(const s of sessions.values())if(s.child){s.child.stdin.write('q\n');s.stopRequested=true;s.status='stopping';}notify();if(!startingProfiles.size&&![...sessions.values()].some(s=>s.child))finishQuit();});
+ ipcMain.handle('close-gracefully',()=>{closing=true;for(const s of sessions.values())cancelSelfPlayReconnect(s);for(const s of sessions.values())if(s.child){s.child.stdin.write('q\n');s.stopRequested=true;s.status='stopping';}notify();if(!startingProfiles.size&&![...sessions.values()].some(s=>s.child))finishQuit();});
 });
-app.on('window-all-closed',()=>{if(!startingProfiles.size&&![...sessions.values()].some(s=>s.child))finishQuit();});
+app.on('window-all-closed',()=>{closing=true;for(const s of sessions.values())cancelSelfPlayReconnect(s);if(!startingProfiles.size&&![...sessions.values()].some(s=>s.child))finishQuit();});

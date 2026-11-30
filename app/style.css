@@ -109,3 +109,5 @@ header{height:50px;padding:0 20px}header .brand{width:32px;height:32px;font-size
 .profiles-table tbody tr.profile-disabled{background:#e6e8ea;color:#59636a}.profile-disabled-badge{display:inline-block;margin-left:4px;padding:1px 5px;border-radius:3px;background:#d2d6d9;color:#455059;font-size:11px;font-weight:600}
 
 #records-error{white-space:pre-wrap;overflow-wrap:anywhere}
+
+.app-setting-nested{margin-left:28px}.app-reconnect-setting{align-items:center}.app-reconnect-setting input[type=checkbox]{margin-top:0}.app-reconnect-setting input[type=number]{width:5.5em;padding:3px 6px;text-align:right}
