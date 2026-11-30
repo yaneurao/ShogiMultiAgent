@@ -55,7 +55,7 @@ header{height:50px;padding:0 20px}header .brand{width:32px;height:32px;font-size
 .record-confirm label{display:inline-flex;align-items:center;gap:5px}.record-confirm input[type=checkbox]{width:auto;margin:0;padding:0}
 
 /* 数値と操作は必要な幅に留め、残りを名前の列に割り当てる。 */
-.sessions-table .session-name{width:33.333%}.sessions-table .session-compact{width:1%}.sessions-table .session-score{width:96px}.sessions-table th:nth-child(8),#sessions td:nth-child(8){min-width:96px}
+.sessions-table .session-name{width:33.333%}.sessions-table .session-compact{width:1%}.sessions-table .session-status{width:120px}.sessions-table th:nth-child(5),#sessions td:nth-child(5){min-width:120px}.sessions-table .session-score{width:96px}.sessions-table th:nth-child(8),#sessions td:nth-child(8){min-width:96px}
 
 .session-heading-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.session-action-error{padding:0 14px 8px;margin:0}
 
