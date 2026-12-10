@@ -145,6 +145,6 @@ header{height:50px;padding:0 20px}header .brand{width:32px;height:32px;font-size
 .hand-pieces{height:100%;flex-direction:row;align-items:center;justify-content:flex-start;gap:0;padding-right:calc(var(--hand-piece-width,26px) * .4)}
 .hand-item{flex:0 1 var(--hand-piece-width,26px);width:var(--hand-piece-width,26px);height:var(--hand-piece-height,32px);max-width:none;overflow:visible}
 .hand-item .piece{width:var(--hand-piece-width,26px);height:var(--hand-piece-height,32px)}
-.hand-item b{left:auto;right:0;bottom:4%;z-index:1;display:grid;place-items:center;min-width:1.35em;height:1.35em;padding:0 .2em;border:1px solid #927141;border-radius:50%;background:#f8e8bf;color:#49341d;font-size:clamp(10px,1.1vw,14px);line-height:1}
+.hand-item b{left:72%;right:auto;bottom:18%;z-index:1;padding:0 5px;border:0;border-radius:8px;background:rgba(40,30,20,.8);color:#fff;font-size:11px;font-weight:700;line-height:16px}
 .hand-column-black .hand-clock{margin-top:4px}
 .hand-clock{white-space:normal;overflow-wrap:normal}
