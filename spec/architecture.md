@@ -14,7 +14,7 @@ Electron 画面 ── preload / IPC ── Electron main
 
 - app/main.js：接続設定の保存、アダプターの起動と終了、イベント集約、対局履歴・ファイルの操作。
 - app/preload.js：画面に公開する IPC の窓口。画面は Node.js を直接使わない。
-- app/index.html、renderer.js、style.css、sprites.css：画面、一覧、将棋盤、棋譜とグラフ。
+- app/index.html、renderer.js、style.css：画面、一覧、将棋盤、棋譜とグラフ。
 - adapter/：Rust アダプターの独立した Cargo 定義と実行ファイルの入口。実装は adapter/src/usi_agent.rs。
 - app/assets/：このアプリに同梱するアイコン、盤、駒画像。外部サーバーから実行時に取得しない。
 
