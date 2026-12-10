@@ -125,3 +125,12 @@ header{height:50px;padding:0 20px}header .brand{width:32px;height:32px;font-size
 .piece.alphabet[data-design="moriage_ame"],.piece.alphabet[data-design="nemoku_figure"]{background:linear-gradient(100deg,#b47d3f,#e8bc75 48%,#a16e3e)}
 .piece.alphabet[data-design="modern_matte"],.piece.alphabet[data-design="kaede_flat"]{background:linear-gradient(100deg,#ded4b9,#f7f2df 48%,#c3b69b)}
 .piece.alphabet.promoted{color:#a32923}
+
+.appearance-settings{margin:0 0 18px;padding-bottom:16px;border-bottom:1px solid #dce3e9}
+.appearance-settings h3{margin-bottom:10px}
+.appearance-layout{display:flex;gap:20px;align-items:flex-start}
+.appearance-controls{display:grid;gap:10px;flex:1;min-width:0}
+.appearance-controls label{display:grid;gap:4px;font-weight:bold}
+.appearance-controls select{width:100%;padding:6px;border:1px solid #bdccd3;border-radius:5px;background:#fff;font:inherit;font-weight:normal}
+.appearance-preview{width:min(240px,45%);flex:none;box-shadow:none}
+@media(max-width:500px){.appearance-layout{gap:10px}.appearance-preview{width:45%}}
