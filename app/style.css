@@ -134,3 +134,19 @@ header{height:50px;padding:0 20px}header .brand{width:32px;height:32px;font-size
 .appearance-controls select{width:100%;padding:6px;border:1px solid #bdccd3;border-radius:5px;background:#fff;font:inherit;font-weight:normal}
 .appearance-preview{width:min(240px,45%);flex:none;box-shadow:none}
 @media(max-width:500px){.appearance-layout{gap:10px}.appearance-preview{width:45%}}
+
+/* The supplied artwork includes transparent margins around each piece. */
+.shogi-board{aspect-ratio:10 / 11}
+.shogi-board .square .piece{width:110%;height:110%;max-width:none}
+/* The design places captured pieces above and below the board. */
+.board-layout{grid-template-columns:minmax(0,1fr);gap:3px}
+.hand-column{height:auto;overflow:visible}
+.hand-column .hand{flex:none;width:100%;height:calc(var(--hand-piece-height,32px) + 8px);min-height:0;max-height:none;background:#b08753;border:0;border-radius:0;padding:4px;overflow:hidden}
+.hand-pieces{height:100%;flex-direction:row;align-items:center;justify-content:flex-start;gap:0;padding-right:calc(var(--hand-piece-width,26px) * .4)}
+.hand-item{flex:0 1 var(--hand-piece-width,26px);width:var(--hand-piece-width,26px);height:var(--hand-piece-height,32px);max-width:none;overflow:visible}
+.hand-item .piece{width:var(--hand-piece-width,26px);height:var(--hand-piece-height,32px)}
+.hand-item:has(.hand-piece-second){flex-basis:calc(var(--hand-piece-width,26px) * 1.45)}
+.hand-item .hand-piece-second{position:absolute;left:45%;top:0}
+.hand-item b{left:auto;right:-25%;bottom:0;z-index:1;background:#fffdf1e8;border-radius:3px;padding:0 2px;color:#332515}
+.hand-column-black .hand-clock{margin-top:4px}
+.hand-clock{white-space:normal;overflow-wrap:normal}
