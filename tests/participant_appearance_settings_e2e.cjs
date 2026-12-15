@@ -33,6 +33,26 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('nod
   assert.equal(await page.locator('#settings-board-style').inputValue(),'walnut_dark');
   assert.equal(await page.locator('#settings-piece-style').inputValue(),'modern_matte');
   assert.equal(await page.locator('#settings-piece-notation').inputValue(),'alphabet');
+  await page.locator('#settings-board-style').selectOption('v12_kioh_kohaku');
+  await page.locator('#settings-piece-style').selectOption('v12_classic_tsuge');
+  await page.locator('#settings-piece-notation').selectOption('alphabet');
+  await page.locator('#settings-piece-ink').selectOption('raised');
+  const images=await page.locator('#appearance-preview .v12-piece').first().evaluate(async e=>{const urls=[...e.style.backgroundImage.matchAll(/url\("?([^"\)]+)"?\)/g)].map(m=>m[1]);return Promise.all(urls.map(url=>new Promise(resolve=>{const img=new Image();img.onload=()=>resolve(img.naturalWidth);img.onerror=()=>resolve(0);img.src=url;})));});
+  assert.deepEqual(images,[4860,4860]);
+  assert((await page.locator('#appearance-preview .v12-piece').first().evaluate(e=>e.style.backgroundImage)).includes('/classic_tsuge/raised.webp'));
+  assert((await page.locator('#appearance-preview').evaluate(e=>e.style.backgroundImage)).includes('/v12/boards/kioh_kohaku.webp'));
+  if(process.env.APPEARANCE_SCREENSHOT)await page.screenshot({path:process.env.APPEARANCE_SCREENSHOT});
+  await page.locator('#settings-piece-ink').selectOption('none');
+  assert(!(await page.locator('#appearance-preview .v12-piece').first().evaluate(e=>e.style.backgroundImage)).includes('/layers/'));
+  await page.locator('#settings-piece-ink').selectOption('printed');
+  await page.locator('#app-settings-form button[type=submit]').click();
+  await page.locator('#app-settings').waitFor({state:'hidden'});
+  await app.close();app=await launch();page=await app.firstWindow();
+  await page.locator('#app-settings-open').click();
+  assert.equal(await page.locator('#settings-board-style').inputValue(),'v12_kioh_kohaku');
+  assert.equal(await page.locator('#settings-piece-style').inputValue(),'v12_classic_tsuge');
+  assert.equal(await page.locator('#settings-piece-notation').inputValue(),'alphabet');
+  assert.equal(await page.locator('#settings-piece-ink').inputValue(),'printed');
   console.log('PASS: appearance preview, cancel, save and restart');
  }finally{if(app)await app.close();fs.rmSync(tmp,{recursive:true,force:true});}
 })().catch(e=>{console.error(e);process.exitCode=1;});
