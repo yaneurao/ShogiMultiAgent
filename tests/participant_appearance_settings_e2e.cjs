@@ -22,6 +22,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('nod
 
   assert.equal(await page.locator('#appearance-preview .square').count(),81);
   assert.equal(await page.locator('#appearance-preview .piece').count(),13);
+  await page.locator('#settings-stand-layout').selectOption('vertical');
   await page.locator('#settings-board-style').selectOption('v12_kaya_aged');
   await page.locator('#settings-piece-style').selectOption('v12_kioh_kinari');
   await page.locator('#settings-piece-notation').selectOption('single');
@@ -31,6 +32,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('nod
   await page.locator('#app-settings-cancel').click();
   await page.locator('#app-settings-open').click();
   assert.equal(await page.locator('#settings-board-style').inputValue(),'v12_kaya_masa');
+  assert.equal(await page.locator('#settings-stand-layout').inputValue(),'side');
   await page.locator('#settings-board-style').selectOption('v12_kaya_aged');
   await page.locator('#settings-piece-style').selectOption('v12_kioh_kinari');
   await page.locator('#settings-piece-notation').selectOption('alphabet');
@@ -57,6 +59,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('nod
   await page.locator('#settings-piece-ink').selectOption('none');
   assert(!(await page.locator('#appearance-preview .v12-piece').first().evaluate(e=>e.style.backgroundImage)).includes('/layers/'));
   await page.locator('#settings-piece-ink').selectOption('printed');
+  await page.locator('#settings-stand-layout').selectOption('vertical');
   await page.locator('#app-settings-form button[type=submit]').click();
   await page.locator('#app-settings').waitFor({state:'hidden'});
   await app.close();app=await launch();page=await app.firstWindow();
@@ -65,6 +68,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('nod
   assert.equal(await page.locator('#settings-piece-style').inputValue(),'v12_classic_tsuge');
   assert.equal(await page.locator('#settings-piece-notation').inputValue(),'alphabet');
   assert.equal(await page.locator('#settings-piece-ink').inputValue(),'printed');
+  assert.equal(await page.locator('#settings-stand-layout').inputValue(),'vertical');
+  assert.equal(await page.locator('.board-layout').getAttribute('data-stand-layout'),'vertical');
   console.log('PASS: appearance preview, cancel, save and restart');
  }finally{if(app)await app.close();fs.rmSync(tmp,{recursive:true,force:true});}
 })().catch(e=>{console.error(e);process.exitCode=1;});
