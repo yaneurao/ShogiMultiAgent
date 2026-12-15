@@ -185,3 +185,16 @@ header{height:50px;padding:0 20px}header .brand{width:32px;height:32px;font-size
 .board-layout[data-stand-layout="vertical"]{grid-template-columns:minmax(0,1fr);gap:3px}
 .board-layout[data-stand-layout="vertical"] .hand-column{height:auto}
 .board-layout[data-stand-layout="vertical"] .hand-column .hand{aspect-ratio:auto;height:calc(var(--hand-piece-height,32px) + 8px)}
+
+/* Keep clocks on the same fixed-height line as the player names. */
+.players-row .players{gap:6px;align-items:center}
+.players-row .player-group{display:flex;align-items:baseline;flex:1 1 0;min-width:0;gap:4px;white-space:nowrap}
+.players-row .player-group .player-black,.players-row .player-group .player-white{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.players-row .player-clock{flex:0 0 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:#405159;font-variant-numeric:tabular-nums}
+.viewer-options{flex-wrap:nowrap;justify-content:flex-start;gap:5px;overflow-x:auto}
+.viewer-options label{flex:1 1 0;min-width:0;gap:3px;white-space:nowrap}
+.viewer-options label:nth-child(1),.viewer-options label:nth-child(2){flex:1.3 1 0}
+.viewer-options label:nth-child(3){flex:.8 1 0}
+.viewer-options label:nth-child(4){flex:1 1 0}
+.viewer-options label:nth-child(5){flex:1.2 1 0}
+.viewer-options select{min-width:0;width:100%;padding:5px 2px}

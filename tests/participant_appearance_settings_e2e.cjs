@@ -18,7 +18,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('nod
   assert.equal(await page.locator('#settings-piece-style option').count(),7);
   assert(!(await page.locator('#settings-board-style').textContent()).includes('棋桜'));
   assert(!(await page.locator('#settings-piece-style').textContent()).includes('棋桜'));
-  assert((await page.locator('#settings-piece-style').textContent()).includes('スマホ向け'));
+  assert((await page.locator('#settings-piece-style').textContent()).includes('SP '));
 
   assert.equal(await page.locator('#appearance-preview .square').count(),81);
   assert.equal(await page.locator('#appearance-preview .piece').count(),13);
