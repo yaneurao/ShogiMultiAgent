@@ -178,3 +178,5 @@ header{height:50px;padding:0 20px}header .brand{width:32px;height:32px;font-size
 .board-stage .game-controls input{grid-column:auto;grid-row:auto;width:100%}
 .board-stage .game-controls button{min-width:0;padding:8px 1px}
 @media(max-width:850px){.board-layout{grid-template-columns:minmax(0,3.6fr) minmax(0,9fr) minmax(0,3.6fr);max-width:none}}
+
+#board:focus-visible,#graph:focus-visible{outline:2px solid #167a70;outline-offset:2px}
