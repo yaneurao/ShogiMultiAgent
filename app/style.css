@@ -36,7 +36,7 @@ button.stop{background:#176c78;border-color:#176c78;color:#fff;font-weight:bold}
 /* Long principal variations scroll within the panel; the graph stays in place. */
 .analysis{height:96px;overflow:auto;white-space:pre-wrap;overscroll-behavior:contain;border:1px solid #dce5e4;background:#f8faf9;border-radius:5px;padding:8px;line-height:1.6}
 
-.shogi-board .square.last-move{background-color:#a0a0a0;background-image:none;box-shadow:none}
+.shogi-board .square.last-move{position:relative;background:transparent;box-shadow:none}.shogi-board .square.last-move::before{content:"";position:absolute;inset:2px;background:#a0a0a0;pointer-events:none}.shogi-board .square.last-move .piece{position:relative}
 
 .confirm-warning{display:inline-block;margin-left:8px;color:#9c2925;white-space:normal}
 /* Compact, paginated game-record list. */
