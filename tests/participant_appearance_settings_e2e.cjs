@@ -9,9 +9,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('nod
  let app;
  try{
   app=await launch();let page=await app.firstWindow();await showBoard(page);
-  assert.equal(await page.locator('#stand-layout').inputValue(),'side');
+  assert.equal(await page.locator('#stand-layout').inputValue(),'side');assert.equal(await page.locator('#app-version').textContent(),'Version 1.1.000');
   await page.locator('#appearance-open').click();assert(await page.locator('#appearance-dialog').evaluate(e=>e.open&&!e.matches(':modal')));
-  assert.equal(await page.locator('#appearance-preview').count(),0);
+  assert.equal(await page.locator('#appearance-preview').count(),0);assert.equal(await page.locator('#settings-board-width-vertical').inputValue(),'29');assert.equal(await page.locator('#settings-board-width-side').inputValue(),'22');
   assert.equal(await page.locator('#settings-board-style option').count(),6);assert.equal(await page.locator('#settings-piece-style option').count(),7);
   await page.locator('#settings-board-style').selectOption('v12_kioh_kohaku');assert.equal(await page.locator('#board-style').inputValue(),'v12_kioh_kohaku');
   await page.locator('#settings-piece-style').selectOption('v12_classic_tsuge');await page.locator('#settings-piece-notation').selectOption('alphabet');await page.locator('#settings-piece-ink').selectOption('raised');
