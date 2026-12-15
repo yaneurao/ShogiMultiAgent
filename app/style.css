@@ -163,3 +163,18 @@ header{height:50px;padding:0 20px}header .brand{width:32px;height:32px;font-size
 .board-sidebar .game-controls input{grid-column:auto;grid-row:auto;width:100%}
 .board-sidebar .game-controls button{min-width:0;padding:7px 1px}
 @media(max-width:850px){.board-stage{grid-template-columns:minmax(0,1fr)}.board-sidebar{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,2fr) minmax(0,1fr);gap:8px;align-items:center}.board-sidebar .game-controls{grid-template-columns:repeat(6,minmax(0,1fr)) 40px}.board-sidebar .game-controls input{grid-column:auto}}
+
+/* Stands sit to either side of the board, using the supplied 3.6 by 3.4 cell layout. */
+.board-stage{display:block}
+.board-layout{display:grid;grid-template-columns:minmax(0,3.6fr) minmax(0,9fr) minmax(0,3.6fr);gap:4px;align-items:stretch;max-width:none}
+.hand-column{height:100%;min-width:0;display:flex;flex-direction:column;overflow:visible}
+.hand-column-white{justify-content:flex-start}.hand-column-black{justify-content:flex-end}
+.hand-column .hand{position:relative;aspect-ratio:3.6/3.74;height:auto;max-height:none;width:100%;padding:0;overflow:visible}
+.hand-pieces{position:relative;display:block;width:100%;height:100%;padding:0}
+.hand-item{position:absolute;transform:translate(-50%,-50%);width:var(--hand-piece-width,26px);height:var(--hand-piece-height,32px)}
+.clock-panel{flex:none;padding:4px 1px;min-height:3.5em}
+.clock-panel .hand-clock{white-space:pre-line;overflow-wrap:normal;margin:2px 0 0}
+.board-stage .game-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(45px,1fr) repeat(3,minmax(0,1fr));gap:5px;margin:10px 0 0}
+.board-stage .game-controls input{grid-column:auto;grid-row:auto;width:100%}
+.board-stage .game-controls button{min-width:0;padding:8px 1px}
+@media(max-width:850px){.board-layout{grid-template-columns:minmax(0,3.6fr) minmax(0,9fr) minmax(0,3.6fr);max-width:none}}
