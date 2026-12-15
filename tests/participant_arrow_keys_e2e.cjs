@@ -14,6 +14,7 @@ sys.stdin.readline()
  await page.keyboard.press('ArrowLeft');await page.keyboard.press('ArrowLeft');assert.equal(await page.locator('#ply-input').inputValue(),'112');
  await page.keyboard.press('ArrowRight');assert.equal(await page.locator('#ply-input').inputValue(),'113');
  await page.keyboard.press('Shift+ArrowRight');assert.equal(await page.locator('#ply-input').inputValue(),'113');
+ await page.locator('#next').focus();await page.keyboard.press('ArrowUp');assert.equal(await page.locator('#ply-input').inputValue(),'112');await page.keyboard.press('ArrowDown');assert.equal(await page.locator('#ply-input').inputValue(),'113');
  await page.locator('#ply-input').focus();await page.keyboard.press('ArrowRight');assert.equal(await page.locator('#ply-input').inputValue(),'113');
  await page.locator('#board-style').focus();await page.keyboard.press('ArrowRight');assert.equal(await page.locator('#ply-input').inputValue(),'113');
  await page.locator('#app-settings-open').click();await page.keyboard.press('ArrowRight');assert.equal(await page.locator('#ply-input').inputValue(),'113');await page.locator('#app-settings-cancel').click();

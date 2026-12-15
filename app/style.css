@@ -145,7 +145,7 @@ header{height:50px;padding:0 20px}header .brand{width:32px;height:32px;font-size
 .hand-pieces{height:100%;flex-direction:row;align-items:center;justify-content:flex-start;gap:0;padding-right:calc(var(--hand-piece-width,26px) * .4)}
 .hand-item{flex:0 1 var(--hand-piece-width,26px);width:var(--hand-piece-width,26px);height:var(--hand-piece-height,32px);max-width:none;overflow:visible}
 .hand-item .piece{width:var(--hand-piece-width,26px);height:var(--hand-piece-height,32px)}
-.hand-item b{left:72%;right:auto;bottom:18%;z-index:1;padding:0 5px;border:0;border-radius:8px;background:rgba(40,30,20,.8);color:#fff;font-size:11px;font-weight:700;line-height:16px}
+.hand-item b{left:auto;right:4%;bottom:18%;z-index:1;padding:0 5px;border:0;border-radius:8px;background:rgba(40,30,20,.8);color:#fff;font-size:11px;font-weight:700;line-height:16px}
 .hand-column-black .hand-clock{margin-top:4px}
 .hand-clock{white-space:normal;overflow-wrap:normal}
 
@@ -166,7 +166,7 @@ header{height:50px;padding:0 20px}header .brand{width:32px;height:32px;font-size
 
 /* Stands sit to either side of the board, using the supplied 3.6 by 3.4 cell layout. */
 .board-stage{display:block}
-.board-layout{display:grid;grid-template-columns:minmax(0,3.6fr) minmax(0,9fr) minmax(0,3.6fr);gap:4px;align-items:stretch;max-width:none}
+.board-layout{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,9fr) minmax(0,4fr);gap:4px;align-items:stretch;max-width:none}
 .hand-column{height:100%;min-width:0;display:flex;flex-direction:column;overflow:visible}
 .hand-column-white{justify-content:flex-start}.hand-column-black{justify-content:flex-end}
 .hand-column .hand{position:relative;aspect-ratio:3.6/3.74;height:auto;max-height:none;width:100%;padding:0;overflow:visible}
@@ -177,6 +177,6 @@ header{height:50px;padding:0 20px}header .brand{width:32px;height:32px;font-size
 .board-stage .game-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(45px,1fr) repeat(3,minmax(0,1fr));gap:5px;margin:10px 0 0}
 .board-stage .game-controls input{grid-column:auto;grid-row:auto;width:100%}
 .board-stage .game-controls button{min-width:0;padding:8px 1px}
-@media(max-width:850px){.board-layout{grid-template-columns:minmax(0,3.6fr) minmax(0,9fr) minmax(0,3.6fr);max-width:none}}
+@media(max-width:850px){.board-layout{grid-template-columns:minmax(0,4fr) minmax(0,9fr) minmax(0,4fr);max-width:none}}
 
 #board:focus-visible,#graph:focus-visible{outline:2px solid #167a70;outline-offset:2px}
