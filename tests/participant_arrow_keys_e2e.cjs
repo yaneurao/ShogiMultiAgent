@@ -16,7 +16,7 @@ sys.stdin.readline()
  await page.keyboard.press('Shift+ArrowRight');assert.equal(await page.locator('#ply-input').inputValue(),'113');
  await page.locator('#next').focus();await page.keyboard.press('ArrowUp');assert.equal(await page.locator('#ply-input').inputValue(),'112');await page.keyboard.press('ArrowDown');assert.equal(await page.locator('#ply-input').inputValue(),'113');
  await page.locator('#ply-input').focus();await page.keyboard.press('ArrowRight');assert.equal(await page.locator('#ply-input').inputValue(),'113');
- await page.locator('#board-style').focus();await page.keyboard.press('ArrowRight');assert.equal(await page.locator('#ply-input').inputValue(),'113');
+ await page.locator('#appearance-open').click();await page.locator('#settings-board-style').focus();await page.keyboard.press('ArrowRight');assert.equal(await page.locator('#ply-input').inputValue(),'113');await page.locator('#appearance-cancel').click();
  await page.locator('#app-settings-open').click();await page.keyboard.press('ArrowRight');assert.equal(await page.locator('#ply-input').inputValue(),'113');await page.locator('#app-settings-cancel').click();
  await page.evaluate(()=>document.activeElement.blur());await page.keyboard.press('ArrowRight');assert.equal(await page.locator('#ply-input').inputValue(),'114');
  await page.locator('#view-tab-settings').click();const prevented=await page.evaluate(()=>{const e=new KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true,cancelable:true});document.body.dispatchEvent(e);return e.defaultPrevented;});assert.equal(prevented,false);assert.equal(await page.locator('#ply-input').inputValue(),'114');
