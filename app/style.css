@@ -151,3 +151,15 @@ header{height:50px;padding:0 20px}header .brand{width:32px;height:32px;font-size
 
 .shogi-board .square .piece.v12-piece{width:124.615%;height:122.378%}
 .hand-column .hand{background-size:cover;background-position:center}
+
+/* Clocks and navigation remain alongside the board when there is room. */
+.board-stage{display:grid;grid-template-columns:minmax(0,1fr) 126px;gap:10px;align-items:start}
+.board-layout{min-width:0}
+.board-sidebar{display:flex;flex-direction:column;gap:12px;min-width:0}
+.clock-panel{padding:8px;background:#f4f7f7;border:1px solid #dce5e4;border-radius:6px;text-align:center}
+.clock-label{font-size:12px;font-weight:700;color:#405159}
+.clock-panel .hand-clock{font-size:12px;white-space:pre-line;margin:4px 0 0}
+.board-sidebar .game-controls{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0}
+.board-sidebar .game-controls input{grid-column:1/-1;grid-row:2;width:100%}
+.board-sidebar .game-controls button{min-width:0;padding:7px 1px}
+@media(max-width:850px){.board-stage{grid-template-columns:minmax(0,1fr)}.board-sidebar{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,2fr) minmax(0,1fr);gap:8px;align-items:center}.board-sidebar .game-controls{grid-template-columns:repeat(3,minmax(0,1fr))}.board-sidebar .game-controls input{grid-column:1/-1}}
